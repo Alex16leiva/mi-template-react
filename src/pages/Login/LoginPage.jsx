@@ -8,9 +8,11 @@ import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { RestClient } from '../../services/RestClient';
 import { login } from '../../features/auth/authSlice';
+import { useDispatch } from 'react-redux';
 
 export const LoginPage = () => {
     const navigate = useNavigate();
+    const dispatch = useDispatch();
 
     const [form, setForm] = useState({ usuarioId: '', password: '' });
     const [showPassword, setShowPassword] = useState(false);
@@ -31,18 +33,29 @@ export const LoginPage = () => {
         }
         const lastPath = localStorage.getItem('lastPath') || '/';
         RestClient.GetTokenAuthentication('user/login', 
-            { userName: form.usuarioId, password: form.password })
+            { usuarioId: form.usuarioId, password: form.password })
             .then((response) => {
+                setLoading(false);
+                
+                console.log(response);
+                
+
+                if (response && response.error) {
+                    return;
+                }
+
                 if (!response.usuarioAutenticado) {
+                    console.log('Aqui');
+                    
                     return;
                 }
 
                 sessionStorage.access_token = response.token;
                 const requestUserInfo = {
-                    usuarioId: userName,
+                    usuarioId: response.usuarioId,
                 };
 
-                sessionStorage.usuarioId = userName;
+                sessionStorage.usuarioId = response.usuarioId;
                 sessionStorage.requestUserInfo = JSON.stringify(requestUserInfo);
                 dispatch(login(response));
                 navigate(lastPath, { replace: true });
@@ -95,7 +108,7 @@ export const LoginPage = () => {
             value={form.usuarioId}
             onChange={handleChange}
             disabled={loading}
-            InputProps={{
+            inputProps={{
               startAdornment: (
                 <InputAdornment position="start">
                   <PersonOutlinedIcon color="action" />
@@ -112,7 +125,7 @@ export const LoginPage = () => {
             value={form.password}
             onChange={handleChange}
             disabled={loading}
-            InputProps={{
+            inputProps={{
               startAdornment: (
                 <InputAdornment position="start">
                   <PersonOutlinedIcon color="action" />

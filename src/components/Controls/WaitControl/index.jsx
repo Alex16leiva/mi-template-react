@@ -1,4 +1,4 @@
-import store from '../../../../store/store'
+import store from '../../../store/store'
 import { showLoading, hideLoading } from './loadingSlice'
 
 export function waitControlShow(message) {
